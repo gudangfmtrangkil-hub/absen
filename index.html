@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eef2ff">
+  <meta name="description" content="Sistem absensi santri Madrasah Diniyyah Taji Al-Munawwarah">
+  <title>Taji Attend — Absensi Santri</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="ambient ambient-three"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Taji Attend Dashboard"><span class="brand-logo">✦</span><span><b>TAJI ATTEND</b><small>Smart attendance</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-link active" data-view="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-link" data-view="camera"><span>◎</span> Absensi Kamera</button>
+        <button class="nav-link" data-view="students"><span>♙</span> Data Santri</button>
+        <button class="nav-link" data-view="reports"><span>▤</span> Rekap & Laporan</button>
+      </nav>
+      <div class="side-label">INTEGRASI</div>
+      <nav class="side-nav">
+        <button class="nav-link" data-view="google"><span>◈</span> Ekosistem Google</button>
+        <button class="nav-link" data-view="settings"><span>⚙</span> Pengaturan</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-card"><span class="sync-dot" id="syncDot"></span><div><b id="syncLabel">Mode lokal</b><small id="syncDescription">Belum terhubung ke Google</small></div></div>
+        <div class="user-mini"><div class="user-avatar">A</div><div><b>Administrator</b><small>Madrasah Diniyyah</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+        <div><div class="breadcrumb">TAJI ATTEND <span>/</span> <b id="pageCrumb">Dashboard</b></div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="today-chip" id="todayLabel">--</span><button class="icon-button" id="installBtn" hidden>＋ Instal aplikasi</button><button class="profile-button">A</button></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-banner">
+          <div><div class="eyebrow">MADRASAH DINIYYAH TAJI AL-MUNAWWARAH</div><h2>Assalamu’alaikum 👋</h2><p>Pantau kehadiran santri dalam satu dashboard terpadu.</p></div>
+          <div class="banner-date"><small>TAHUN AJARAN</small><b>2026 / 2027</b><span id="bannerDate"></span></div>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-icon purple">♙</div><div class="stat-label">Total Santri</div><div class="stat-value" id="statTotal">101</div><div class="stat-foot">Kelas 5A1, 5A2, 6A1, 6A2</div></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><div class="stat-label">Hadir Hari Ini</div><div class="stat-value" id="statPresent">0</div><div class="stat-foot">Tercatat hari ini</div></article>
+          <article class="stat-card"><div class="stat-icon red">!</div><div class="stat-label">Alfa</div><div class="stat-value" id="statA">0</div><div class="stat-foot">Tidak ada keterangan</div></article>
+          <article class="stat-card"><div class="stat-icon amber">＋</div><div class="stat-label">Sakit & Izin</div><div class="stat-value" id="statSI">0</div><div class="stat-foot">Dengan keterangan</div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel attendance-panel"><div class="panel-heading"><div><h3>Ringkasan Kehadiran</h3><p>Rekap status pada tanggal yang dipilih</p></div><input type="date" id="dashboardDate" class="field compact"></div><div class="donut-wrap"><div class="donut" id="attendanceDonut"><div><b id="attendancePercent">0%</b><small>Hadir</small></div></div><div class="legend"><div><i class="dot dot-green"></i><span>Hadir</span><b id="legendPresent">0</b></div><div><i class="dot dot-red"></i><span>Alfa</span><b id="legendA">0</b></div><div><i class="dot dot-amber"></i><span>Sakit</span><b id="legendS">0</b></div><div><i class="dot dot-blue"></i><span>Izin</span><b id="legendI">0</b></div></div></div></article>
+          <article class="panel quick-panel"><div class="panel-heading"><div><h3>Akses Cepat</h3><p>Mulai pekerjaan absensi</p></div></div><button class="quick-action" data-go="camera"><span class="quick-icon">◎</span><span><b>Mulai Absensi Kamera</b><small>Buka kamera dan catat kehadiran</small></span><strong>→</strong></button><button class="quick-action" data-go="students"><span class="quick-icon blue">♙</span><span><b>Kelola Data Santri</b><small>Cari santri dan periksa rekap</small></span><strong>→</strong></button><button class="quick-action" data-go="reports"><span class="quick-icon amber">▤</span><span><b>Unduh Laporan</b><small>Ekspor data ke format Excel</small></span><strong>→</strong></button></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><h3>Aktivitas Absensi Terbaru</h3><p>Catatan lokal dari perangkat ini</p></div><button class="text-button" data-go="reports">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>Nama Santri</th><th>Kelas</th><th>Tanggal</th><th>Status</th><th>Sumber</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty">Belum ada aktivitas absensi.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="view-camera">
+        <div class="section-intro"><div><div class="eyebrow">AI FACE ATTENDANCE</div><h2>Absensi pengenalan wajah</h2><p>Daftarkan wajah santri satu kali, lalu kamera dapat mengenali wajah dan mencatat kehadiran secara otomatis.</p></div><span class="pill warning" id="cameraState">Kamera nonaktif</span></div>
+        <div class="camera-grid">
+          <article class="panel camera-panel">
+            <div class="camera-stage"><video id="cameraVideo" autoplay playsinline muted></video><div class="camera-empty" id="cameraEmpty"><div class="camera-symbol">◎</div><b>Kamera siap digunakan</b><span>Tekan tombol “Aktifkan kamera” untuk memulai.</span></div><div class="camera-tag">LIVE FACE SCANNER</div></div>
+            <div class="camera-toolbar"><button class="button primary" id="startCamera">Aktifkan kamera</button><button class="button secondary" id="startRecognition" disabled>Mulai absensi otomatis</button><button class="button ghost" id="stopCamera" disabled>Matikan</button></div>
+            <div class="notice" id="cameraMessage">Model AI akan dimuat saat kamera diaktifkan. Gunakan HTTPS dan izinkan akses kamera.</div>
+            <div class="face-status" id="faceStatus">AI belum aktif</div>
+            <canvas id="photoCanvas" hidden></canvas>
+          </article>
+          <article class="panel form-panel">
+            <div class="panel-heading"><div><h3>Pendaftaran wajah santri</h3><p>Daftarkan setiap santri sebelum absensi otomatis.</p></div></div>
+            <label>Tanggal absensi<input class="field" type="date" id="attendanceDate"></label>
+            <label>Kelas santri<select class="field" id="cameraClass"><option>5A1</option><option>5A2</option><option>6A1</option><option>6A2</option></select></label>
+            <label>Nama santri<select class="field" id="cameraStudent"></select></label>
+            <label class="consent-line"><input type="checkbox" id="faceConsent"> Saya telah memperoleh persetujuan santri dan wali/orang tua untuk pemrosesan data biometrik wajah.</label>
+            <button class="button secondary full" id="enrollFace" disabled>Daftarkan wajah terpilih</button>
+            <div class="face-status" id="enrollStatus">Belum ada wajah terdaftar pada perangkat ini.</div>
+            <div class="button-row"><button class="button ghost" id="deleteFace">Hapus wajah santri terpilih</button><button class="button ghost" id="clearFaces">Hapus semua template wajah</button></div>
+            <hr class="soft-rule">
+            <h3>Absensi manual cadangan</h3>
+            <label>Status<select class="field" id="cameraStatus"><option value="H">Hadir</option><option value="A">Alfa</option><option value="S">Sakit</option><option value="I">Izin</option></select></label>
+            <button class="button primary full" id="saveAttendance">Simpan absensi manual</button>
+            <p class="help-text">Pendaftaran wajah mengambil beberapa sampel dari kamera dan menyimpan template numerik di browser ini, bukan foto wajah mentah. Hasil AI tetap perlu diawasi petugas; sediakan koreksi/manual jika salah kenal.</p>
+          </article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><h3>Log pengenalan langsung</h3><p>Hanya wajah yang cocok dengan template terdaftar yang dicatat.</p></div><span class="pill" id="enrolledCount">0 wajah terdaftar</span></div><div id="recognitionLog" class="recognition-log">Belum ada aktivitas pengenalan.</div></article>
+      </section>
+
+      <section class="view" id="view-students">
+        <div class="section-intro"><div><div class="eyebrow">STUDENT DIRECTORY</div><h2>Data Santri</h2><p>Daftar santri kelas 5A1, 5A2, 6A1, dan 6A2.</p></div><button class="button secondary" id="importButton">Impor Excel</button><input type="file" id="importFile" accept=".xlsx,.xls" hidden></div>
+        <article class="panel"><div class="toolbar"><div class="tabs" id="classTabs"><button class="tab active" data-class="ALL">Semua kelas</button><button class="tab" data-class="5A1">5A1</button><button class="tab" data-class="5A2">5A2</button><button class="tab" data-class="6A1">6A1</button><button class="tab" data-class="6A2">6A2</button></div><input id="studentSearch" class="field search-field" placeholder="Cari nama, ID, atau daerah..."></div><div class="table-wrap"><table><thead><tr><th>No</th><th>ID</th><th>Nama Santri</th><th>Alamat</th><th>Kelas</th><th>Alfa</th><th>Sakit</th><th>Izin</th><th>Total</th></tr></thead><tbody id="studentRows"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="section-intro"><div><div class="eyebrow">REPORT CENTER</div><h2>Rekap & Laporan</h2><p>Ringkasan ketidakhadiran bulanan dan ekspor data.</p></div><button class="button primary" id="exportButton">↓ Ekspor Excel</button></div>
+        <article class="panel"><div class="toolbar"><label class="inline-label">Bulan laporan<input type="month" id="reportMonth" class="field"></label><button class="button secondary" id="printButton">Cetak laporan</button></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Santri</th><th>Kelas</th><th>Alfa</th><th>Sakit</th><th>Izin</th><th>Total tidak hadir</th></tr></thead><tbody id="reportRows"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="view-google">
+        <div class="section-intro"><div><div class="eyebrow">GOOGLE WORKSPACE</div><h2>Ekosistem Google</h2><p>Hubungkan aplikasi ke layanan Google melalui Google Apps Script sebagai backend.</p></div><span class="pill warning" id="googleState">Belum terhubung</span></div>
+        <div class="integration-grid">
+          <article class="integration-card"><div class="integration-logo sheets">▦</div><div><h3>Google Sheets</h3><p>Simpan dan sinkronkan data absensi ke spreadsheet.</p></div><span class="integration-status">Backend Apps Script</span></article>
+          <article class="integration-card"><div class="integration-logo drive">△</div><div><h3>Google Drive</h3><p>Arsipkan laporan dan dokumen pendukung.</p></div><span class="integration-status">Pengembangan lanjutan</span></article>
+          <article class="integration-card"><div class="integration-logo gmail">✉</div><div><h3>Gmail</h3><p>Notifikasi email kepada pengelola atau wali.</p></div><span class="integration-status">Pengembangan lanjutan</span></article>
+          <article class="integration-card"><div class="integration-logo calendar">▣</div><div><h3>Google Calendar</h3><p>Jadwal kegiatan, hari libur, dan pengingat.</p></div><span class="integration-status">Pengembangan lanjutan</span></article>
+          <article class="integration-card"><div class="integration-logo forms">▤</div><div><h3>Google Forms</h3><p>Pengajuan izin dan sakit secara daring.</p></div><span class="integration-status">Pengembangan lanjutan</span></article>
+          <article class="integration-card"><div class="integration-logo apps">⌘</div><div><h3>Google Apps Script</h3><p>API backend untuk sinkronisasi absensi.</p></div><span class="integration-status" id="appsScriptStatus">URL belum diatur</span></article>
+        </div>
+        <article class="panel connect-panel"><div><h3>Konfigurasi koneksi Google Sheets</h3><p>Masukkan URL Web App Apps Script setelah deployment. URL disimpan di konfigurasi aplikasi.</p></div><label>URL Web App<input class="field" id="googleUrl" placeholder="https://script.google.com/macros/s/.../exec"></label><label>Kunci API<input class="field" id="googleToken" type="password" placeholder="Token yang sama dengan Script Properties"></label><div class="button-row"><button class="button primary" id="saveGoogleConfig">Simpan konfigurasi</button><button class="button secondary" id="testGoogle">Tes koneksi</button><button class="button secondary" id="syncGoogle">Sinkronkan antrean</button></div><div class="notice" id="googleMessage">Sinkronisasi belum dikonfigurasi.</div></article>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="section-intro"><div><div class="eyebrow">APP CONFIGURATION</div><h2>Pengaturan</h2><p>Konfigurasi aplikasi, PWA, privasi, dan penyimpanan.</p></div></div>
+        <div class="settings-grid"><article class="panel"><h3>Progressive Web App</h3><p>Aplikasi dapat dipasang dari browser dan shell dasar tersedia saat offline setelah kunjungan pertama.</p><div class="setting-row"><span>Status service worker</span><b id="pwaStatus">Memeriksa...</b></div><div class="setting-row"><span>Mode penyimpanan</span><b>Local browser + antrean sinkronisasi</b></div><button class="button secondary" id="installSettings">Instal aplikasi</button></article><article class="panel"><h3>Privasi dan keamanan</h3><p>Data absensi tersimpan di browser perangkat ini sampai backend Google dikonfigurasi.</p><ul class="security-list"><li>Batasi akses admin dan perangkat.</li><li>Jangan menyimpan foto wajah tanpa persetujuan dan kebijakan retensi.</li><li>Gunakan HTTPS untuk akses kamera.</li><li>Siapkan prosedur koreksi dan absensi manual.</li></ul></article></div>
+      </section>
+
+      <footer class="footer">© 2026 Madrasah Diniyyah Taji Al-Munawwarah <span>TAJI ATTEND • PWA</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

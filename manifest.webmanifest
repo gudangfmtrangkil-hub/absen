@@ -1,0 +1,19 @@
+{
+  "name": "Taji Attend — Absensi Santri",
+  "short_name": "Taji Attend",
+  "description": "Sistem absensi santri Madrasah Diniyyah Taji Al-Munawwarah",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3ff",
+  "theme_color": "#eef2ff",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
