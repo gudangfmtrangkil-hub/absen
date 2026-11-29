@@ -96,3 +96,17 @@ Catatan: untuk penggunaan lintas komputer/perangkat, diperlukan backend biometri
 ## Privasi
 
 Data nama santri dan data kehadiran merupakan data pribadi. Batasi akses repository dan spreadsheet, jangan publikasikan data nyata ke repository publik, dan tetapkan prosedur akses, koreksi, retensi, serta penghapusan data. Jangan menerapkan biometrik tanpa penilaian dan persetujuan yang memadai.
+
+
+## Rekap Google Sheets (v2)
+
+Perbarui `Code.gs` di Apps Script dengan versi ini, jalankan `setupSheets()` sekali, lalu **Deploy → Manage deployments → pensil → New version → Deploy**.
+
+Tab yang dibuat otomatis:
+
+- `ABSENSI` — catatan mentah.
+- `DATA_SANTRI` — daftar santri; dikirim otomatis dari web (tombol **Kirim daftar santri** untuk manual).
+- `REKAP_HARIAN`, `REKAP_MINGGUAN`, `REKAP_BULANAN`, `REKAP_TAHUNAN` — per kelas, plus baris `SEMUA KELAS`.
+- `KELAS_5A1`, `KELAS_5A2`, ... — tabel per santri berisi kotak H/S/I/A tiap tanggal, total bulan, dan total tahun. Ubah bulan di sel `B2`, lalu menu **Absensi → Perbarui rekap**.
+
+Aturan hitung: hari efektif = tanggal yang punya minimal satu catatan di kelas itu; santri tanpa catatan pada hari efektif dihitung Alfa; % Hadir = Hadir ÷ (jumlah santri × hari efektif).

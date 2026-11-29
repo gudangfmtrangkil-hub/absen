@@ -220,21 +220,22 @@ function importExcel(file){
  const reader=new FileReader();reader.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'});let changed=0;
  ['5A1','5A2','6A1','6A2'].forEach(cls=>{const ws=wb.Sheets[cls];if(!ws)return;const rows=XLSX.utils.sheet_to_json(ws,{header:1});const header=rows.findIndex(r=>r?.some(c=>String(c).trim().toUpperCase()==='NAMA'));if(header<0)return;
  const parsed=[];for(let r=header+1;r<rows.length;r++){const row=rows[r];if(!row||!row[2])continue;parsed.push({id:String(row[1]||'-'),nama:String(row[2]),alamat:String(row[3]||'-'),din:cls,days:{}})}if(parsed.length){studentsByClass[cls]=parsed;changed++}});
- if(changed){localStorage.setItem(STORAGE_KEY,JSON.stringify(studentsByClass));refreshAll();toast('Data santri berhasil diimpor.')}else toast('Sheet kelas tidak ditemukan atau format tidak sesuai.');
+ if(changed){localStorage.setItem(STORAGE_KEY,JSON.stringify(studentsByClass));refreshAll();syncRoster(true,true);toast('Data santri berhasil diimpor.')}else toast('Sheet kelas tidak ditemukan atau format tidak sesuai.');
  }catch(err){toast('Gagal membaca file Excel.')}};reader.readAsArrayBuffer(file)
 }
 function refreshAll(){fillCameraStudents();renderDashboard();renderStudents();renderReports()}
 function loadGoogleConfig(){try{return JSON.parse(localStorage.getItem(GOOGLE_KEY)||'{}')}catch{return {}}}
-function saveGoogleConfig(){const config={url:$('googleUrl').value.trim(),token:$('googleToken').value.trim()};localStorage.setItem(GOOGLE_KEY,JSON.stringify(config));updateGoogleStatus();toast('Konfigurasi Google disimpan di browser ini.')}
+function saveGoogleConfig(){const config={url:$('googleUrl').value.trim(),token:$('googleToken').value.trim()};localStorage.setItem(GOOGLE_KEY,JSON.stringify(config));localStorage.removeItem('taji_roster_hash');updateGoogleStatus();toast('Konfigurasi Google disimpan di browser ini.')}
 function updateGoogleStatus(){const c=loadGoogleConfig(),ok=!!(c.url&&c.token);$('syncLabel').textContent=ok?'Google dikonfigurasi':'Mode lokal';$('syncDescription').textContent=ok?'Siap diuji / sinkronisasi':'Belum terhubung ke Google';$('syncDot').style.background=ok?'#39bd91':'#e5ae59';$('appsScriptStatus').textContent=ok?'URL tersimpan':'URL belum diatur';$('googleState').textContent=ok?'Konfigurasi tersedia':'Belum terhubung';$('googleUrl').value=c.url||'';$('googleToken').value=c.token||''}
 async function googleRequest(action,payload={}){
  const c=loadGoogleConfig();if(!c.url||!c.token)throw new Error('Isi URL Web App dan kunci API terlebih dahulu.');
  const response=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:c.token,...payload})});
  const result=await response.json();if(!result.ok)throw new Error(result.error||'Permintaan gagal');return result;
 }
-async function testGoogle(){const msg=$('googleMessage');msg.textContent='Menguji koneksi...';try{const r=await googleRequest('ping');msg.textContent='Terhubung ke Google Apps Script. '+(r.message||'API siap.');$('googleState').textContent='Terhubung';}catch(e){msg.textContent='Koneksi gagal: '+e.message}}
+async function testGoogle(){const msg=$('googleMessage');msg.textContent='Menguji koneksi...';try{const r=await googleRequest('ping');msg.textContent='Terhubung ke Google Apps Script. '+(r.message||'API siap.');$('googleState').textContent='Terhubung';syncRoster(true);}catch(e){msg.textContent='Koneksi gagal: '+e.message}}
 async function syncGoogle(silent=false){
  if(syncInProgress)return;
+ syncRoster(true);
  const pending=attendance.filter(a=>!a.synced);
  if(!pending.length){if(!silent)$('googleMessage').textContent='Semua catatan sudah tersinkron.';return}
  if(!navigator.onLine){if(!silent)$('googleMessage').textContent='Offline. Catatan disimpan sementara dan akan dikirim saat internet kembali.';return}
@@ -251,6 +252,21 @@ async function syncGoogle(silent=false){
  }catch(e){
    $('googleMessage').textContent='Belum tersinkron: '+e.message+'. Data tetap tersimpan di perangkat dan akan dicoba lagi saat koneksi tersedia.';
  }finally{syncInProgress=false}
+}
+function rosterHash(s){const t=JSON.stringify(s);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length}
+async function syncRoster(silent=false,force=false){
+ const c=loadGoogleConfig();if(!c.url||!c.token||!navigator.onLine){if(!silent)$('googleMessage').textContent='Isi URL dan kunci API, serta pastikan online.';return}
+ const students=allStudents().map(s=>({id:s.id,nama:s.nama,alamat:s.alamat,cls:s.cls}));
+ if(!students.length){if(!silent)$('googleMessage').textContent='Daftar santri kosong. Impor Excel dulu di menu Data Santri.';return}
+ const hash=rosterHash(students);
+ if(!force&&localStorage.getItem('taji_roster_hash')===hash)return;
+ try{const r=await googleRequest('syncRoster',{students});localStorage.setItem('taji_roster_hash',hash);if(!silent)$('googleMessage').textContent=`Daftar santri terkirim: ${r.saved} santri. Tab DATA_SANTRI dan semua rekap diperbarui.`}
+ catch(e){if(!silent)$('googleMessage').textContent='Daftar santri belum terkirim: '+e.message}
+}
+async function resyncAll(){
+ if(!attendance.length){$('googleMessage').textContent='Belum ada catatan absensi di perangkat ini.';return}
+ attendance=attendance.map(a=>({...a,synced:false}));saveAttendance();
+ await syncRoster(true,true);await syncGoogle();
 }
 function setupPWA(){
  if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(()=>$('pwaStatus').textContent='Aktif').catch(()=>$('pwaStatus').textContent='Gagal mendaftar')}
@@ -278,7 +294,7 @@ async function init(){
  $('clearFaces').addEventListener('click',clearAllFaces);
  $('saveAttendance').addEventListener('click',addAttendance);
  $('exportButton').addEventListener('click',exportExcel);$('printButton').addEventListener('click',()=>window.print());$('importButton').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',e=>{importExcel(e.target.files[0]);e.target.value=''});
- $('saveGoogleConfig').addEventListener('click',saveGoogleConfig);$('testGoogle').addEventListener('click',testGoogle);$('syncGoogle').addEventListener('click',syncGoogle);
+ $('saveGoogleConfig').addEventListener('click',saveGoogleConfig);$('testGoogle').addEventListener('click',testGoogle);$('syncGoogle').addEventListener('click',()=>syncGoogle());$('syncRosterBtn').addEventListener('click',()=>syncRoster(false,true));$('resyncAllBtn').addEventListener('click',resyncAll);
  refreshAll();updateGoogleStatus();setupPWA();
  window.addEventListener('online',()=>syncGoogle(true));
  window.addEventListener('offline',()=>{$('googleMessage').textContent='Offline — catatan absensi akan disinkronkan saat internet kembali.'});
