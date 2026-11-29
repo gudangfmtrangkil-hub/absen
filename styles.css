@@ -16,3 +16,10 @@
 .recognition-entry{padding:10px 12px;border-radius:10px;background:#f6f7fc;color:#77839b;font-size:10px}
 .recognition-entry.success{background:#eaf8f1;color:#278b66}
 .recognition-entry.muted{background:#f5f6fa;color:#8b95a8}
+
+.roll-actions{display:flex;gap:6px;flex-wrap:wrap}
+.roll-btn{border:1px solid #d5dbe8;background:#fff;border-radius:10px;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer;color:#4a5670}
+.roll-h.active{background:#39bd91;border-color:#39bd91;color:#fff}
+.roll-s.active{background:#e7ae56;border-color:#e7ae56;color:#fff}
+.roll-i.active{background:#6c9fe8;border-color:#6c9fe8;color:#fff}
+.roll-a.active{background:#e87979;border-color:#e87979;color:#fff}

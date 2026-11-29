@@ -110,3 +110,13 @@ Tab yang dibuat otomatis:
 - `KELAS_5A1`, `KELAS_5A2`, ... — tabel per santri berisi kotak H/S/I/A tiap tanggal, total bulan, dan total tahun. Ubah bulan di sel `B2`, lalu menu **Absensi → Perbarui rekap**.
 
 Aturan hitung: hari efektif = tanggal yang punya minimal satu catatan di kelas itu; santri tanpa catatan pada hari efektif dihitung Alfa; % Hadir = Hadir ÷ (jumlah santri × hari efektif).
+
+
+## Perubahan terbaru (cek menyeluruh)
+
+- **Absen Kelas** (menu baru): tandai Hadir/Sakit/Izin/Alfa seluruh santri satu kelas dengan satu klik per santri. Hasil absensi wajah ikut tampil di sini.
+- **Rekap & Laporan** kini per kelas dengan pilihan Harian / Mingguan / Bulanan / Tahunan, memakai aturan hitung yang sama dengan Google Sheets (santri belum tercatat pada hari efektif = Alfa).
+- **Dashboard** dan tabel **Data Santri** memakai aturan hitung yang sama, sehingga angkanya tidak lagi berbeda dengan rekap.
+- Impor Excel tanpa kolom ID kini membuat ID otomatis (mis. `5A1-001`), bukan `-` yang membuat catatan santri saling menimpa.
+- Service worker kini mengambil versi terbaru lebih dulu (network-first), sehingga unggahan baru tidak tertahan cache lama.
+- Penyimpanan perangkat penuh tidak lagi menghentikan proses penyimpanan secara diam-diam.

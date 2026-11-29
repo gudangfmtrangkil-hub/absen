@@ -23,6 +23,7 @@
       <nav class="side-nav">
         <button class="nav-link active" data-view="dashboard"><span>▦</span> Dashboard</button>
         <button class="nav-link" data-view="camera"><span>◎</span> Absensi Kamera</button>
+        <button class="nav-link" data-view="roll"><span>☰</span> Absen Kelas</button>
         <button class="nav-link" data-view="students"><span>♙</span> Data Santri</button>
         <button class="nav-link" data-view="reports"><span>▤</span> Rekap & Laporan</button>
       </nav>
@@ -52,7 +53,7 @@
         <div class="stat-grid">
           <article class="stat-card"><div class="stat-icon purple">♙</div><div class="stat-label">Total Santri</div><div class="stat-value" id="statTotal">101</div><div class="stat-foot">Kelas 5A1, 5A2, 6A1, 6A2</div></article>
           <article class="stat-card"><div class="stat-icon green">✓</div><div class="stat-label">Hadir Hari Ini</div><div class="stat-value" id="statPresent">0</div><div class="stat-foot">Tercatat hari ini</div></article>
-          <article class="stat-card"><div class="stat-icon red">!</div><div class="stat-label">Alfa</div><div class="stat-value" id="statA">0</div><div class="stat-foot">Tidak ada keterangan</div></article>
+          <article class="stat-card"><div class="stat-icon red">!</div><div class="stat-label">Alfa</div><div class="stat-value" id="statA">0</div><div class="stat-foot">Termasuk yang belum tercatat</div></article>
           <article class="stat-card"><div class="stat-icon amber">＋</div><div class="stat-label">Sakit & Izin</div><div class="stat-value" id="statSI">0</div><div class="stat-foot">Dengan keterangan</div></article>
         </div>
         <div class="content-grid">
@@ -96,9 +97,14 @@
         <article class="panel"><div class="toolbar"><div class="tabs" id="classTabs"><button class="tab active" data-class="ALL">Semua kelas</button><button class="tab" data-class="5A1">5A1</button><button class="tab" data-class="5A2">5A2</button><button class="tab" data-class="6A1">6A1</button><button class="tab" data-class="6A2">6A2</button></div><input id="studentSearch" class="field search-field" placeholder="Cari nama, ID, atau daerah..."></div><div class="table-wrap"><table><thead><tr><th>No</th><th>ID</th><th>Nama Santri</th><th>Alamat</th><th>Kelas</th><th>Alfa</th><th>Sakit</th><th>Izin</th><th>Total</th></tr></thead><tbody id="studentRows"></tbody></table></div></article>
       </section>
 
+      <section class="view" id="view-roll">
+        <div class="section-intro"><div><div class="eyebrow">ABSENSI CEPAT</div><h2>Absen Kelas</h2><p>Tandai kehadiran seluruh santri satu kelas. Hasil absensi kamera ikut tampil di sini.</p></div></div>
+        <article class="panel"><div class="toolbar"><label class="inline-label">Kelas<select class="field" id="rollClass"><option>5A1</option><option>5A2</option><option>6A1</option><option>6A2</option></select></label><label class="inline-label">Tanggal<input type="date" id="rollDate" class="field"></label><button class="button secondary" id="rollAllPresent">Tandai yang belum tercatat = Hadir</button></div><div class="notice" id="rollSummary"></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Santri</th><th>Status</th></tr></thead><tbody id="rollRows"></tbody></table></div></article>
+      </section>
+
       <section class="view" id="view-reports">
-        <div class="section-intro"><div><div class="eyebrow">REPORT CENTER</div><h2>Rekap & Laporan</h2><p>Ringkasan ketidakhadiran bulanan dan ekspor data.</p></div><button class="button primary" id="exportButton">↓ Ekspor Excel</button></div>
-        <article class="panel"><div class="toolbar"><label class="inline-label">Bulan laporan<input type="month" id="reportMonth" class="field"></label><button class="button secondary" id="printButton">Cetak laporan</button></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Santri</th><th>Kelas</th><th>Alfa</th><th>Sakit</th><th>Izin</th><th>Total tidak hadir</th></tr></thead><tbody id="reportRows"></tbody></table></div></article>
+        <div class="section-intro"><div><div class="eyebrow">REPORT CENTER</div><h2>Rekap & Laporan</h2><p>Rekap harian, mingguan, bulanan, dan tahunan per kelas, serta ekspor data.</p></div><button class="button primary" id="exportButton">↓ Ekspor Excel</button></div>
+        <article class="panel"><div class="toolbar"><label class="inline-label">Kelas<select class="field" id="reportClass"><option value="ALL">Semua kelas</option><option>5A1</option><option>5A2</option><option>6A1</option><option>6A2</option></select></label><label class="inline-label">Periode<select class="field" id="reportType"><option value="day">Harian</option><option value="week">Mingguan</option><option value="month" selected>Bulanan</option><option value="year">Tahunan</option></select></label><label class="inline-label">Tanggal acuan<input type="date" id="reportDate" class="field"></label><button class="button secondary" id="printButton">Cetak laporan</button></div><div class="notice" id="reportInfo"></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Santri</th><th>Kelas</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alfa</th><th>% Hadir</th></tr></thead><tbody id="reportRows"></tbody></table></div></article>
       </section>
 
       <section class="view" id="view-google">
